@@ -119,7 +119,8 @@ function initWorld(){
  chrome.base=material('#394157','#b8bfd0',{metalness:.45,roughness:.53});
  chrome.plate=material('#151923','#a3acc1',{metalness:.35,roughness:.6});
  chrome.dark=material('#131824','#494f61',{metalness:.35,roughness:.55});
- chrome.robot=material('#101253','#171965',{metalness:.25,roughness:.22});
+ chrome.robot=material('#f1f4ff','#ffffff',{metalness:.08,roughness:.38,emissive:'#dce5ff',emissiveIntensity:.13});
+ chrome.robotJoint=material('#899bb6','#9aa9bd',{metalness:.28,roughness:.42});
  chrome.robotFace=material('#070b20','#0b1230',{metalness:.15,roughness:.25});
  buildScene()
  new ResizeObserver(resize).observe(wrap);resize();worldReady=true;fit();setTheme(model.theme,false);syncAvatars();
@@ -130,7 +131,38 @@ function initWorld(){
 }
 const sharedGeometry=new Map()
 const stationLabels=[];
-function makeRobot(g,signal){const r=shine(signal);glowRing(g,.30,.06,signal);box(g,.31,.36,.25,chrome.robot,0,.30,0,.10);box(g,.43,.32,.37,chrome.robot,0,.65,0,.12);box(g,.36,.22,.06,chrome.robotFace,0,.65,.20,.07);for(const x of [-.08,.08])box(g,.045,.08,.035,r,x,.67,.24,.015);}
+const robotColors=['#26a9e8','#e69b28','#a66cf5','#20bd91','#ed7196'];
+function robotAccent(id){const n=String(id).match(/\\d+$/);return robotColors[n?(Number(n[0])-1+robotColors.length)%robotColors.length:0]}
+function makeRobot(g,signal,accent=signal,scale=.70){
+ const body=new THREE.Group();g.add(body);body.scale.setScalar(scale);
+ const shell=chrome.robot,joint=chrome.robotJoint,trim=new THREE.MeshStandardMaterial({color:accent,roughness:.42,metalness:.08,emissive:accent,emissiveIntensity:.12});
+ const eye=new THREE.MeshBasicMaterial({color:'#c8ffff'});
+ const ball=(x,y,z,r,m)=>mesh(body,new THREE.SphereGeometry(r,16,12),m,x,y,z);
+ glowRing(body,.48,.055,signal);
+ // Separate feet, articulated legs, torso, shoulder joints and hands.
+ for(const x of [-.145,.145]){
+  box(body,.22,.14,.32,shell,x,.12,.055,.055);
+  box(body,.13,.19,.15,joint,x,.27,0,.045);
+  ball(x,.37,0,.085,joint);
+  box(body,.18,.19,.20,shell,x,.42,0,.055);
+ }
+ box(body,.47,.37,.34,shell,0,.65,0,.10);
+ box(body,.30,.13,.035,trim,0,.70,.177,.025);
+ box(body,.10,.075,.042,shell,0,.70,.20,.015);
+ for(const side of [-1,1]){
+  ball(side*.29,.75,0,.105,trim);
+  box(body,.15,.22,.17,shell,side*.33,.61,0,.055);
+  ball(side*.33,.48,0,.07,joint);
+  box(body,.15,.17,.19,shell,side*.33,.38,.025,.055);
+ }
+ cylinder(body,.10,.10,joint,0,.88,0);
+ box(body,.59,.42,.43,shell,0,1.10,0,.14);
+ box(body,.46,.25,.065,chrome.robotFace,0,1.10,.22,.075);
+ for(const x of [-.105,.105])box(body,.073,.105,.025,eye,x,1.12,.265,.025);
+ for(const x of [-.31,.31])ball(x,1.10,0,.075,trim);
+ box(body,.19,.035,.12,trim,0,1.32,0,.015);
+ return body;
+}
 function armAgent(r){deselectAll();readyAgent=r;toast(r.name+' · choose destination (simulation)');}
 function buildNode(n){
  let g=new THREE.Group();g.position.copy(positions[n.id]);g.userData.node=n.id;scene.add(g);buildings[n.id]=g;
@@ -261,11 +293,8 @@ function syncAvatars(){
    const idx=targets[s.target]||0;targets[s.target]=idx+1;
    let a=avatars[s.id];const isNew=!a;
    if(!a){
-     const g=new THREE.Group();g.userData.session=s.id;scene.add(g);const isMcp=/^mcp$/i.test(String(s.protocol||s.mode||s.kind||''));const signal=isMcp?'#A020FF':'#21e679';const r=shine(signal);cylinder(g,.40,.10,chrome.robot,0,.06,0);glowRing(g,.43,.14,signal);
-     const body=box(g,.40,.48,.33,chrome.robot,0,.46,0,.16);box(g,.54,.41,.46,chrome.robot,0,.91,0,.17);box(g,.46,.30,.10,chrome.robotFace,0,.91,.24,.10);
-     for(const x of [-.10,.10])box(g,.055,.11,.035,r,x,.93,.30,.025);box(g,.13,.25,.15,chrome.robot,-.28,.47,0,.05);box(g,.13,.25,.15,chrome.robot,.28,.47,0,.05);
-     for(const x of [-.12,.12])box(g,.15,.13,.21,chrome.robot,x,.18,.02,.04);
-     const bubble=button('',()=>openChat(s.id),'agent-bubble');bubble.dataset.session=s.id;bubble.classList.toggle('mcp',isMcp);bubble.append(el('i','agent-state'),el('span','',sessionName(s)));$('agent-bubbles').append(bubble);
+     const g=new THREE.Group();g.userData.session=s.id;scene.add(g);const isMcp=/^mcp$/i.test(String(s.protocol||s.mode||s.kind||''));const signal=isMcp?'#A020FF':'#21e679';makeRobot(g,signal,robotAccent(s.id),1.10);
+     const bubble=button('',()=>openChat(s.id),'agent-bubble');bubble.dataset.session=s.id;bubble.style.borderColor=robotAccent(s.id);bubble.classList.toggle('mcp',isMcp);bubble.append(el('i','agent-state'),el('span','',sessionName(s)));$('agent-bubbles').append(bubble);
      a=avatars[s.id]={group:g,bubble,dest:new THREE.Vector3()};g.position.copy(positions[s.target]||positions.core||new THREE.Vector3());
    }
    const n=nodes.find(n=>n.id===s.target)||[...graph.path(s.target)].reverse().map(id=>nodes.find(n=>n.id===id)).find(Boolean)
@@ -294,7 +323,7 @@ function animate(){frameWidth=wrap.clientWidth;frameHeight=wrap.clientHeight;if(
  camera.updateProjectionMatrix()
  if(delta.length()<.002&&Math.abs(camera.zoom-(layered?1.45:Math.min(12,extent/7)))<.02)destination=null
  }
- controls.update();for(const [id,a] of Object.entries(avatars)){a.group.position.lerp(a.dest,.055);a.group.rotation.y=Math.atan2(camera.position.x-a.group.position.x,camera.position.z-a.group.position.z);project(a.group.position.clone().add(new THREE.Vector3(0,1.58,0)),a.bubble);a.bubble.classList.toggle('chosen',String(id)===String(selectedAgent))}
+ controls.update();for(const [id,a] of Object.entries(avatars)){a.group.position.lerp(a.dest,.055);a.group.rotation.y=Math.atan2(camera.position.x-a.group.position.x,camera.position.z-a.group.position.z);project(a.group.position.clone().add(new THREE.Vector3(0,1.75,0)),a.bubble);a.bubble.classList.toggle('chosen',String(id)===String(selectedAgent))}
  for(const st of stationLabels){project(st.group.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,.82,0)),st.bubble)}
  for(const item of partLabels)project(item.pos,item.el);const taken=[]
  for(const [id,l] of Object.entries(labels)){
