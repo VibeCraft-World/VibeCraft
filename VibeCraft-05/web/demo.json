@@ -76,5 +76,140 @@
       "flow": "data",
       "direction": "both"
     }
-  ]
+  ],
+  "agents": [
+    {
+      "id": "hoopaad-agent",
+      "name": "Hoopaad"
+    }
+  ],
+  "instances": [
+    {
+      "id": "demo",
+      "agent": "hoopaad-agent",
+      "host": "hermes"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s1",
+      "target": "compute",
+      "status": "working",
+      "title": "Simulate review of Compute",
+      "instance": "demo",
+      "avatar": "a1",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Compute. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "target": "inference",
+      "status": "working",
+      "title": "Simulate review of Inference",
+      "instance": "demo",
+      "avatar": "a2",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Inference. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "target": "store",
+      "status": "waiting",
+      "title": "Simulate review of Storage",
+      "instance": "demo",
+      "avatar": "a3",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Storage. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "target": "hermes",
+      "status": "working",
+      "title": "Simulate review of Example agent station",
+      "instance": "demo",
+      "avatar": "a4",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Example agent station. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "target": "compute",
+      "status": "working",
+      "title": "Simulate review of Compute",
+      "instance": "demo",
+      "avatar": "a5",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Compute. No live agent is connected."
+        }
+      ]
+    }
+  ],
+  "avatars": [
+    {
+      "id": "a1"
+    },
+    {
+      "id": "a2"
+    },
+    {
+      "id": "a3"
+    },
+    {
+      "id": "a4"
+    },
+    {
+      "id": "a5"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Simulate review of Compute",
+      "target": "compute",
+      "session": "s1"
+    },
+    {
+      "id": "t2",
+      "title": "Simulate review of Inference",
+      "target": "inference",
+      "session": "s2"
+    },
+    {
+      "id": "t3",
+      "title": "Simulate review of Storage",
+      "target": "store",
+      "session": "s3"
+    },
+    {
+      "id": "t4",
+      "title": "Simulate review of Example agent station",
+      "target": "hermes",
+      "session": "s4"
+    },
+    {
+      "id": "t5",
+      "title": "Simulate review of Compute",
+      "target": "compute",
+      "session": "s5"
+    }
+  ],
+  "agentSimulation": true
 }

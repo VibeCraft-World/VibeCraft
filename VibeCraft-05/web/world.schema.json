@@ -761,6 +761,10 @@
           }
         }
       }
+    },
+    "agentSimulation": {
+      "type": "boolean",
+      "description": "Explicit opt-in for local simulated agent interactions; not a live connection."
     }
   },
   "required": [

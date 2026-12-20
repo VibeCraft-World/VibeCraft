@@ -39,6 +39,8 @@ jobs:
           npm run smoke
       - name: Build site
         run: python3 scripts/build-pages.py public-site
+      - name: Verify V05 public agent interactions
+        run: node VibeCraft-05/tests/public-agents.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public-site

@@ -23,5 +23,5 @@ export const seedSessions=(world.sessions||[]).map(s=>{
  const instance=world.instances.find(i=>i.id===s.instance)
  const agent=world.agents.find(a=>a.id===instance.agent)
  const task=world.tasks?.find(t=>t.session===s.id)
- return {...s,origin:instance.host,agentName:agent.name,target:s.target||task?.target||instance.host,title:s.title||task?.title||s.status,messages:[]}
+ return {...s,origin:instance.host,agentName:agent.name,target:s.target||task?.target||instance.host,title:s.title||task?.title||s.status,messages:structuredClone(s.messages||[])}
 })

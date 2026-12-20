@@ -404,5 +404,140 @@
     "iota",
     "mu",
     "delta"
-  ]
+  ],
+  "agents": [
+    {
+      "id": "hoopaad-agent",
+      "name": "Hoopaad"
+    }
+  ],
+  "instances": [
+    {
+      "id": "demo",
+      "agent": "hoopaad-agent",
+      "host": "vibecraft-world"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "s1",
+      "target": "pi",
+      "status": "working",
+      "title": "Simulate review of V01",
+      "instance": "demo",
+      "avatar": "a1",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of V01. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "target": "ollama",
+      "status": "working",
+      "title": "Simulate review of Tests",
+      "instance": "demo",
+      "avatar": "a2",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Tests. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "target": "psi",
+      "status": "waiting",
+      "title": "Simulate review of V03",
+      "instance": "demo",
+      "avatar": "a3",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of V03. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "target": "theta",
+      "status": "working",
+      "title": "Simulate review of V05",
+      "instance": "demo",
+      "avatar": "a4",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of V05. No live agent is connected."
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "target": "delta",
+      "status": "working",
+      "title": "Simulate review of Layout",
+      "instance": "demo",
+      "avatar": "a5",
+      "messages": [
+        {
+          "role": "agent",
+          "text": "Simulated session: Simulate review of Layout. No live agent is connected."
+        }
+      ]
+    }
+  ],
+  "avatars": [
+    {
+      "id": "a1"
+    },
+    {
+      "id": "a2"
+    },
+    {
+      "id": "a3"
+    },
+    {
+      "id": "a4"
+    },
+    {
+      "id": "a5"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Simulate review of V01",
+      "target": "pi",
+      "session": "s1"
+    },
+    {
+      "id": "t2",
+      "title": "Simulate review of Tests",
+      "target": "ollama",
+      "session": "s2"
+    },
+    {
+      "id": "t3",
+      "title": "Simulate review of V03",
+      "target": "psi",
+      "session": "s3"
+    },
+    {
+      "id": "t4",
+      "title": "Simulate review of V05",
+      "target": "theta",
+      "session": "s4"
+    },
+    {
+      "id": "t5",
+      "title": "Simulate review of Layout",
+      "target": "delta",
+      "session": "s5"
+    }
+  ],
+  "agentSimulation": true
 }

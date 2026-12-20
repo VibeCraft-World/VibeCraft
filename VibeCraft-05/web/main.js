@@ -12,6 +12,8 @@ let scope=graph.initial, portrait=innerWidth<700
 let {nodes,edges}=graph.project(scope,portrait)
 const byId=Object.fromEntries(graph.records)
 const simulated=world.mode==='Simulation'
+const agentSandbox=simulated||(world.mode==='Snapshot'&&world.agentSimulation===true)
+const canInteract=s=>agentSandbox||s?.title==='Simulated dispatch'
 let readyAgent=null
 let pause=false, destination=null, scenario='', live={}
 let extent=Math.max(13,...nodes.map(n=>Math.max(Math.abs(n.u),Math.abs(n.v))+(n.dimensions?Math.max(...n.dimensions)/2:1)))
@@ -271,7 +273,8 @@ function syncAvatars(){
    a.bubble.hidden=!n
    if(!n)continue
    a.dest=vec(n.u+1.65+idx*.9,n.v+1.4)
-   if(isNew)a.group.position.copy(positions[s.origin]||positions.hoopaad||positions[n.id])
+   a.bubble.dataset.target=s.target
+   if(isNew)a.group.position.copy(s.avatar?a.dest:(positions[s.origin]||positions.hoopaad||positions[n.id]))
    a.bubble.querySelector('i').className='agent-state '+s.status
    a.bubble.title=sessionName(s)+' · '+s.status+' · '+s.title
 
@@ -362,7 +365,7 @@ document.addEventListener('pointerdown',e=>{
 function closeDetail(){clearParts();detail.classList.add('hidden');selected=null;updateHighlight();activePanel='World';document.querySelectorAll('[data-panel]').forEach(x=>x.classList.toggle('active',x.dataset.panel==='World'))}
 function selectNode(id){
  if(readyAgent){const r=readyAgent;readyAgent=null;const sid='dispatch-'+Date.now();model.sessions.push({id:sid,origin:r.origin,target:id,agentName:r.name,protocol:r.protocol,status:'working',title:'Simulated dispatch',messages:[]});renderAgents();toast('Simulated dispatch: '+r.name);return;}
- if(selectedAgent!==null && (simulated||model.sessions.find(s=>s.id===selectedAgent)?.title==='Simulated dispatch')){const agent=model.sessions.find(s=>String(s.id)===String(selectedAgent));if(agent&&agent.status!=='done'){agent.target=id;log(sessionName(agent)+' · simulated move to '+byId[id].name);selectedAgent=null;activeChat=null;chat.classList.add('hidden');syncAvatars();renderAgents();toast('Simulated agent moving to '+byId[id].name)}}
+ if(selectedAgent!==null && canInteract(model.sessions.find(s=>s.id===selectedAgent))){const agent=model.sessions.find(s=>String(s.id)===String(selectedAgent));if(agent&&agent.status!=='done'){agent.target=id;log(sessionName(agent)+' · simulated move to '+byId[id].name);selectedAgent=null;activeChat=null;chat.classList.add('hidden');syncAvatars();renderAgents();toast('Simulated agent moving to '+byId[id].name)}}
  else if(selectedAgent!==null){selectedAgent=null;activeChat=null;chat.classList.add('hidden')}
 
  if(layered&&(!positions[id]||view==='list')){
@@ -421,7 +424,7 @@ function renderDetail(){const n=nodes.find(x=>x.id===selected)||byId[selected];i
  const actions=el('div','overlay-actions');const pass=button('Pass simulated gate',()=>{model.levels[n.id]=Math.min(6,level+1);log(n.name+' · simulated '+stages[model.levels[n.id]]);updateProgressBadges();renderDetail();renderList();toast('Simulation updated — no deployment')});pass.disabled=level===6;
  actions.append(pass,button('Test upgrade',()=>{log(n.name+' · simulated compatibility check passed; promotion requires approval');toast('Candidate compatible in simulation; no deployment')},'action secondary'),button('Block incompatible',()=>{log(n.name+' · simulated conflict: stable version retained');toast('Incompatible candidate blocked')},'action secondary'));detail.append(actions)
  }
- const acts=el('div','overlay-actions');acts.append(button('Focus building',()=>{if(view==='list')setView('world');focusSelected()},'action secondary'),button('Assign agent',()=>{createSession(n.id,'Review '+n.name+(n.sub?' '+n.sub:''))},'action'));if(!simulated)acts.lastChild.remove();detail.append(acts);
+ const acts=el('div','overlay-actions');acts.append(button('Focus building',()=>{if(view==='list')setView('world');focusSelected()},'action secondary'),button('Assign agent',()=>{createSession(n.id,'Review '+n.name+(n.sub?' '+n.sub:''))},'action'));if(!agentSandbox)acts.lastChild.remove();detail.append(acts);
 
 }
 function renderList(ancestry=false){const list=$('list-view');list.replaceChildren(el('h2','',ancestry?'Code ancestry':'Inventory · '+inventory.length+' records'));const tbl=el('table');const thead=el('thead'),tr=el('tr');['Entity','Function','Evidence',layered?'Cluster':'Simulated gate'].forEach(x=>tr.append(el('th','',x)));thead.append(tr);tbl.append(thead);const tb=el('tbody');
@@ -441,14 +444,14 @@ function agentIcon(){const s=el('div','agent-icon');s.append(el('i'));return s}
 function renderAgents(){const list=$('agent-list');list.replaceChildren();const sessions=activeSessions();
  for(const s of sessions){const b=button('',()=>openChat(s.id),'agent-row');let t=el('div','agent-text');t.append(el('b','',sessionName(s)),el('small','',s.title));b.append(agentIcon(),t,el('i','agent-state '+s.status));b.title=s.title+' · '+s.status;list.append(b)}if(!sessions.length)list.append(el('div','empty','No active sessions. Assign a task.'));syncAvatars()}
 function renderMatrix(){const m=$('matrix');m.replaceChildren();matrix.forEach(id=>{const n=byId[id],b=button('',()=>selectNode(id),'');b.dataset.id=id;b.style.setProperty('--c',n.color);b.title=n.name+' · '+n.sub;b.setAttribute('aria-label',n.name+(n.sub?' '+n.sub:''));b.append(pic(n),el('span','',n.symbol));m.append(b)})}
-function openChat(id){if(!model.sessions.find(x=>x.id===id))return;closeDetail();selectedAgent=id;activeChat=id;renderChat();if(simulated)toast('Select a building to move this simulated agent')}
-function renderChat(){const s=model.sessions.find(x=>x.id===activeChat);if(!s)return;chat.replaceChildren();chat.classList.remove('hidden');overlayHeader(chat,sessionName(s),world.mode+' · '+s.status,'agent',()=>{selectedAgent=null;activeChat=null;chat.classList.add('hidden')});chat.append(el('b','',s.title));const loc=el('p','','Target: '+byId[s.target].name);chat.append(loc);
+function openChat(id){if(!model.sessions.find(x=>x.id===id))return;closeDetail();selectedAgent=id;activeChat=id;renderChat();if(canInteract(model.sessions.find(s=>s.id===id)))toast('Select a building to move this simulated agent')}
+function renderChat(){const s=model.sessions.find(x=>x.id===activeChat);if(!s)return;chat.replaceChildren();chat.classList.remove('hidden');overlayHeader(chat,sessionName(s),(canInteract(s)?'Simulation':world.mode)+' · '+s.status,'agent',()=>{selectedAgent=null;activeChat=null;chat.classList.add('hidden')});chat.append(el('b','',s.title));const loc=el('p','','Target: '+byId[s.target].name);chat.append(loc);
  const messages=el('div','messages');for(const m of s.messages)messages.append(el('div','message '+m.role,m.text));chat.append(messages);messages.scrollTop=messages.scrollHeight;
- if((simulated||s.title==='Simulated dispatch')&&s.status!=='done'){
+ if(canInteract(s)&&s.status!=='done'){
    const form=el('form'),input=el('input');input.placeholder='Message this simulated session';input.required=true;input.maxLength=400;input.setAttribute('aria-label','Session message');const send=el('button','action','Send');send.type='submit';form.append(input,send);form.onsubmit=e=>{e.preventDefault();let t=input.value.trim();if(!t)return;s.messages.push({role:'user',text:t},{role:'agent',text:'Instruction recorded in this sandbox. No real command was executed.'});log(sessionName(s)+' · simulated message');renderChat()};chat.append(form);
    const actions=el('div','session-actions'),sel=el('select');sel.setAttribute('aria-label','Move session to building');nodes.forEach(n=>{let o=el('option','',n.name+' · '+n.sub);o.value=n.id;o.selected=s.target===n.id;sel.append(o)});sel.onchange=()=>{s.target=sel.value;log(sessionName(s)+' · moved to '+byId[s.target].name);syncAvatars();renderChat()};chat.append(el('h3','','Move to building'),sel);
    actions.append(button(s.status==='working'?'Wait':'Resume',()=>{s.status=s.status==='working'?'waiting':'working';log(sessionName(s)+' · '+s.status);renderAgents();renderChat()},'action secondary'),button('Block',()=>{s.status='blocked';log(sessionName(s)+' · blocked');renderAgents();renderChat()},'action secondary'),button('Complete & archive',()=>{s.status='done';s.messages.push({role:'agent',text:'Session archived in the demo. History preserved.'});log(sessionName(s)+' · completed (simulation)');renderAgents();renderChat();toast('Session archived; avatar removed')},'action'));chat.append(actions)
- }else if(simulated){chat.append(el('p','','Archived'))}
+ }else if(canInteract(s)){chat.append(el('p','','Archived'))}
 }
 function createSession(target,title){const s={id:model.nextId++,target,title,status:'working',messages:[{role:'agent',text:'Simulated task assigned. This preview does not connect to a real agent.'},{role:'user',text:title}]};model.sessions.push(s);log(sessionName(s)+' · created at '+byId[target].name);renderAgents();openChat(s.id);toast('New simulated session')}
 
@@ -471,12 +474,12 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(activeChat!==nul
 
 const undoKey='undo:'+location.pathname+location.hash+world.name
 const badge=document.querySelector('.snapshot'),caption=document.querySelector('.map-caption')
-badge.textContent=world.mode==='Live'?'Connecting':world.mode
-caption.textContent='V0.5.1   /   '+nodes.length+' objects   ·   '+edges.length+' connections'
+badge.textContent=world.mode==='Live'?'Connecting':world.agentSimulation&&world.mode==='Snapshot'?'Source · simulated agents':world.mode
+caption.textContent='V0.5.2   /   '+nodes.length+' objects   ·   '+edges.length+' connections'+(agentSandbox?' · simulated agents':'')
 document.querySelector('.world-name b').textContent=world.name
 
 document.title='VibeCraft · '+world.name
-$('command').hidden=!simulated
+$('command').hidden=!agentSandbox
 $('theme').onclick=()=>setTheme(model.theme==='night'?'day':'night')
 const side=document.querySelector('.sidebar')
 function group(title,items,open=false){
@@ -493,7 +496,7 @@ if(layered){
 group('Products',inventory.filter(n=>n.kind==='Product'&&!matrix.includes(n.id)).map(choose),false)
 if(matrix.length)group('Omega · 3 × 3',[$('matrix')])
 group('Tasks',(world.tasks||[]).map(t=>button(t.title,()=>selectNode(t.target),'entry')))
-group('Agents & sessions',[...(world.agents||[]).map(a=>el('p','',a.name)),$('agent-list')],simulated)
+group('Agents & sessions',[...(world.agents||[]).map(a=>el('p','',a.name)),$('agent-list')],agentSandbox)
 for(const [title,kinds] of [['Devices',['Device','Room','Enclosure']],['Resources',['Resource','Model']],['Services',['Service']]]){
  const entries=inventory.filter(n=>kinds.includes(n.kind)).map(choose)
  if(entries.length)group(title,entries)

@@ -9,7 +9,7 @@ details{border-bottom:1px solid var(--line);padding-bottom:4px}
 .world-label{min-width:0;padding:3px 5px;background:#101525bd;box-shadow:none;border-radius:4px}
 .world-label img,.world-label small,.world-label .infra-icon,.world-label.selected img,.command[hidden]{display:none!important}
 .world-label b{font-size:10px}
-.agent-bubble span{display:none}
+.agent-bubble span{display:inline}
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:18px;width:min(360px,94vw);max-height:76dvh}
 dialog::backdrop{background:#06081188}
 dialog .close{float:right}
